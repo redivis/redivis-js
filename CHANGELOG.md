@@ -5,6 +5,12 @@ Each release's section here becomes its notes on [GitHub](https://github.com/red
 
 ## Unreleased
 
+## 0.4.3
+
+### Improvements
+
+- Internal changes to the requests that the library makes to the Redivis API.
+
 ## 0.4.2
 
 ### Fixes
