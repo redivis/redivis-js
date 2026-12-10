@@ -1,4 +1,4 @@
-import { getEnv } from './node.js';
+import { getEnv, importNodeModule } from './node.js';
 import { isPlainObject } from './args.js';
 import { ValueError } from './errors.js';
 
@@ -69,6 +69,16 @@ export function getConfigValue(key) {
 	const { env, parse, default: defaultValue } = settings[key];
 	const envValue = getEnv(env);
 	return envValue ? parse(envValue, env) : defaultValue;
+}
+
+// The directory (in Node) that holds what's kept between processes: the cached credentials, and the device ID (see
+//   requestContext.js). The Python and R clients keep theirs in the same directory.
+export async function getConfigDir() {
+	const os = await importNodeModule('os');
+	const path = await importNodeModule('path');
+	// Overridable for environments where the home directory isn't writable, or is shared between users
+	const configDir = getConfigValue('configDir')?.replace(/^~(?=$|[\\/])/, os.homedir());
+	return path.resolve(configDir || path.join(os.homedir(), '.redivis'));
 }
 
 // Accept class instances (e.g., redivis.workflow('owner.name')) as well as reference strings

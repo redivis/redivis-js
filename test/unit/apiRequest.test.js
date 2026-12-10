@@ -1,6 +1,7 @@
 import { API_ROOT, jsonResponse, mockFetch } from './helpers.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import redivis from '../../index.js';
 import { makePaginatedRequest, makeRequest } from '../../src/common/apiRequest.js';
 import { APIError, AuthorizationError, NetworkError, NotFoundError } from '../../src/common/errors.js';
@@ -15,7 +16,9 @@ test('sends authenticated requests with client headers and query parameters', as
 	assert.equal(url.href, `${API_ROOT}/things?a=1&list=x&list=y`);
 	assert.equal(headers.Authorization, 'Bearer test-token');
 	assert.equal(headers['X-Redivis-Client'], 'redivis-js');
-	assert.match(headers['User-Agent'], /^redivis-js\//);
+	// Just the client and its version, when it isn't being run by an agent (other than Devin, which isn't detected from
+	//   the environment, which the helpers cleared of the others)
+	assert.match(headers['User-Agent'], existsSync('/opt/.devin') ? /^redivis-js\// : /^redivis-js\/[\w.+-]+$/);
 });
 
 test('sends payloads as JSON, and returns text responses as text', async () => {

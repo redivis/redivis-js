@@ -3,6 +3,7 @@ import { syncClockWithServer } from './dpop.js';
 import { createApiError, NetworkError } from './errors.js';
 import { jsonReplacer } from './json.js';
 import { isNode } from './node.js';
+import { getAgentName, getRequestContextHeaders } from './requestContext.js';
 import packageJson from '../../package.json' with { type: 'json' };
 
 const { version } = packageJson;
@@ -43,13 +44,21 @@ export async function makeRequest({
 	authFailures = [],
 	retryCount = 0,
 }) {
-	const { baseUrl, headers = {} } = await getRequestConfig();
+	const { baseUrl, headers = {}, isProxy = false } = await getRequestConfig();
 
 	headers['X-Redivis-Client'] = 'redivis-js';
 	headers['X-Redivis-Client-Version'] = version;
 	if (isNode) {
 		// Browsers don't allow setting the User-Agent
-		headers['User-Agent'] = `redivis-js/${version}`;
+		const agentName = await getAgentName();
+		headers['User-Agent'] = `redivis-js/${version}${agentName ? ` agent/${agentName}` : ''}`;
+	}
+	// Added here, for every attempt at every request to the Redivis API (this is the only place that sends them), and
+	//   so not to the signed URLs that upload.js sends files to, nor to a proxy (setApiProxy()), which is someone else's
+	//   server, and may not forward or allow headers it doesn't know. A download that the API redirects to its own
+	//   storage takes them along with the request's other headers, since fetch follows the redirect.
+	if (!isProxy) {
+		Object.assign(headers, await getRequestContextHeaders());
 	}
 	Object.assign(headers, extraHeaders);
 

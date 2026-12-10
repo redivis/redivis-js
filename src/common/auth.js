@@ -1,6 +1,6 @@
 import { showSignInPrompt } from './signInPrompt.js';
 import { isNode, getEnv, importNodeModule } from './node.js';
-import { getConfigValue } from './config.js';
+import { getConfigDir, getConfigValue } from './config.js';
 import { createDpopProof, getDpopKeyThumbprint, shouldUseDpop, syncClockWithServer } from './dpop.js';
 
 // Node mirrors the Python client: an offline (refresh token) login via the device flow, cached on disk. In the
@@ -97,7 +97,7 @@ export function setApiProxy(baseUrlArg, options = {}) {
 export async function getRequestConfig() {
 	if (apiProxy) {
 		// Copy the headers, since the caller adds to them
-		return { ...apiProxy, headers: { ...apiProxy.headers } };
+		return { ...apiProxy, headers: { ...apiProxy.headers }, isProxy: true };
 	}
 	const headers = {};
 	// Only send a token we can obtain without logging in, of whatever scope; otherwise send the request anonymously,
@@ -627,11 +627,8 @@ async function parseOAuthResponse(res) {
 }
 
 async function getCredentialsPaths() {
-	const os = await importNodeModule('os');
 	const path = await importNodeModule('path');
-	// Overridable for environments where the home directory isn't writable, or is shared between users
-	const configDir = getConfigValue('configDir')?.replace(/^~(?=$|[\\/])/, os.homedir());
-	const redivisDir = path.resolve(configDir || path.join(os.homedir(), '.redivis'));
+	const redivisDir = await getConfigDir();
 	// Credentials are only valid for the environment that issued them. Those for redivis.com are kept directly in the
 	//   config directory, and any other API endpoint's host (e.g. `localhost_8080`) has its own subdirectory. The
 	//   Python and R clients name these directories the same way.

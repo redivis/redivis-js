@@ -38,6 +38,8 @@ opens a browser. They take several minutes and create data, so only run them whe
     - `dpop.js`: in the browser, binds access tokens to a non-extractable key (DPoP, RFC 9449), kept in IndexedDB, and
       signs the proof that each request with such a token carries.
     - `config.js`: the library-wide settings behind `config()`.
+    - `requestContext.js`: what each API request says about the client: its session and device IDs, and the agent
+      running it. The Python and R clients send the same (and share the device ID's file), so change them together.
     - `references.js`: parsing references like `owner.dataset:v1_0.table`.
     - `readRows.js`, `arrowTypes.js`, `rowsArray.js`: reading tables and queries into Arrow, and converting to rows.
     - `upload.js`, `download.js`, `files.js`: resumable uploads, verified downloads, and file index listings.
