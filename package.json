@@ -1,6 +1,6 @@
 {
 	"name": "redivis",
-	"version": "0.4.3",
+	"version": "0.5.0",
 	"description": "Redivis client library for javascript",
 	"author": "Redivis Inc.",
 	"license": "MIT",

@@ -5,6 +5,16 @@ Each release's section here becomes its notes on [GitHub](https://github.com/red
 
 ## Unreleased
 
+## 0.5.0
+
+### Features
+
+- A new `usageRuleOverrides` setting, e.g. `redivis.config({ usageRuleOverrides: ['api'] })` (or, in Node, the
+  `REDIVIS_USAGE_RULE_OVERRIDES` environment variable, e.g. `api,exports`), lets an administrator of an organization
+  override the usage rules it sets on its datasets: `'exports'` for its export restrictions, `'api'` for access through
+  the API, and `'agents'` for access by AI agents. Administrators are held to these rules unless they ask to override
+  them.
+
 ## 0.4.3
 
 ### Improvements
