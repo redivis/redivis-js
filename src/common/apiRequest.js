@@ -1,4 +1,5 @@
 import { addDpopProof, canReauthorize, getRequestConfig, refreshCredentials } from './auth.js';
+import { getConfigValue } from './config.js';
 import { syncClockWithServer } from './dpop.js';
 import { createApiError, NetworkError } from './errors.js';
 import { jsonReplacer } from './json.js';
@@ -59,6 +60,10 @@ export async function makeRequest({
 	//   storage takes them along with the request's other headers, since fetch follows the redirect.
 	if (!isProxy) {
 		Object.assign(headers, await getRequestContextHeaders());
+		const usageRuleOverrides = getConfigValue('usageRuleOverrides');
+		if (usageRuleOverrides?.length) {
+			headers['X-Redivis-Usage-Rule-Override'] = usageRuleOverrides.join(',');
+		}
 	}
 	Object.assign(headers, extraHeaders);
 
